@@ -1,0 +1,32 @@
+flowchart LR
+    fn["count_words<br/>your async function<br/>reads a file, counts words"]
+    deco["@tool decorator<br/>name, description,<br/>input schema"]
+    sdktool["count_words<br/>SdkMcpTool object"]
+    server["server<br/>create_sdk_mcp_server<br/>name = files"]
+    allowed["allowed_tools<br/>mcp__files__count_words"]
+    limits["max_turns, max_budget_usd,<br/>permission_mode"]
+    opts["options<br/>ClaudeAgentOptions"]
+    prompt["prompt<br/>text of the task"]
+    query["query<br/>async generator"]
+    msg["message<br/>one item per loop pass"]
+    asst["AssistantMessage<br/>content = list of blocks"]
+    block["block<br/>text block or tool use block"]
+    result["ResultMessage<br/>subtype, num_turns,<br/>total_cost_usd"]
+
+    fn -->|wrapped by| deco
+    deco -->|returns| sdktool
+    sdktool -->|tools= list| server
+    server -->|mcp_servers= files| opts
+    allowed --> opts
+    limits --> opts
+    opts -->|options=| query
+    prompt -->|prompt=| query
+    query -->|yields| msg
+    msg -->|is an| asst
+    msg -->|or a| result
+    asst -->|for block in message.content| block
+
+    classDef yours fill:#EAF3DE,stroke:#3B6D11,color:#173404
+    classDef sdk fill:#E6F1FB,stroke:#185FA5,color:#042C53
+    class fn,allowed,limits,prompt yours
+    class deco,sdktool,server,opts,query,msg,asst,block,result sdk

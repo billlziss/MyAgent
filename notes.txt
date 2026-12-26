@@ -1,0 +1,9 @@
+If the previous section clarified why Exam AB-731 exists, this section
+focuses on how it evaluates you. Understanding the skills measured is
+not just about knowing the syllabus—it is about decoding how Microsoft
+expects a leader to think when making AI-related decisions.
+At first glance, the exam structure appears straightforward. It is divided
+into three broad domains, each carrying a specific weight. However,
+approaching these domains as isolated topics would be a mistake. The real
+intent of the exam is not to test each area independently but to assess how
+well you can connect them in a real-world scenario.
