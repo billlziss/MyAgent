@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    participant M as main - your script
+    participant S as Agent SDK - your process
+    participant C as Claude Code process
+    participant A as Claude model
+    participant T as count_words - your function
+
+    M->>M: build options with server, allowed_tools and limits
+    M->>S: query with prompt and options
+    S->>C: start process and send prompt and options
+    loop until Claude stops requesting tools
+        C->>A: conversation so far and tool list
+        A-->>C: text or tool request
+        C-->>S: AssistantMessage
+        S-->>M: yield message, loop prints text or Tool name
+        opt Claude requested count_words
+            C->>S: call mcp__files__count_words with path
+            S->>T: count_words with args
+            T-->>S: result dictionary
+            S-->>C: tool result
+            C-->>S: UserMessage holding the tool result
+            S-->>M: yield message, loop prints nothing
+        end
+    end
+    C-->>S: ResultMessage
+    S-->>M: yield ResultMessage, loop prints Done
+    M->>M: async for ends and script exits
