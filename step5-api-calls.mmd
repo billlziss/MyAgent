@@ -1,0 +1,50 @@
+sequenceDiagram
+    autonumber
+    participant M as main - your script
+    participant L as Local agent - SDK and Claude Code
+    participant A as Claude API - Anthropic servers
+
+    rect rgba(127, 119, 221, 0.10)
+        Note over M,A: Before any call - all local
+        M->>M: build options with server, allowed_tools and limits
+        M->>L: async for starts query with prompt and options
+        L->>L: start Claude Code process and assemble the tool list
+    end
+
+    rect rgba(55, 138, 221, 0.12)
+        Note over M,A: Call 1
+        L->>A: SENT - tool list and user message with your prompt
+        A-->>L: RETURNED - tool_use ToolSearch
+        L-->>M: AssistantMessage - loop prints Tool ToolSearch
+    end
+
+    rect rgba(127, 119, 221, 0.10)
+        Note over M,A: Between calls 1 and 2 - all local
+        L->>L: run ToolSearch and find the count_words definition
+    end
+
+    rect rgba(55, 138, 221, 0.12)
+        Note over M,A: Call 2
+        L->>A: SENT - all of call 1 plus the ToolSearch result
+        A-->>L: RETURNED - tool_use count_words with path notes.txt
+        L-->>M: AssistantMessage - loop prints Tool mcp__files__count_words
+    end
+
+    rect rgba(127, 119, 221, 0.10)
+        Note over M,A: Between calls 2 and 3 - all local
+        L->>L: run count_words, read notes.txt, split and count, return 99 words
+    end
+
+    rect rgba(55, 138, 221, 0.12)
+        Note over M,A: Call 3
+        L->>A: SENT - all of call 2 plus the count_words result
+        A-->>L: RETURNED - text answer with no tool request
+        L-->>M: AssistantMessage - loop prints the answer text
+    end
+
+    rect rgba(127, 119, 221, 0.10)
+        Note over M,A: After all calls - all local
+        L->>L: build ResultMessage with turns and cost
+        L-->>M: ResultMessage - loop prints Done
+        M->>M: async for ends and script exits
+    end

@@ -34,6 +34,9 @@ async def main():
     options = ClaudeAgentOptions(
         mcp_servers={"files": server},
         allowed_tools=["mcp__files__count_words"],
+            max_turns=15,           # stop after this many agent turns
+            max_budget_usd=0.50,    # stop when the cost estimate reaches this
+            permission_mode="acceptEdits",
     )
     async for message in query(
         prompt="Use the count_words tool on notes.txt and tell me the result.",
